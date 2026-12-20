@@ -87,10 +87,11 @@ function isPet(value: unknown): value is Pet {
 // ---------- drawing ----------
 
 const WIDTH = 300
-// One height for every crab, so the band does not jump as it changes: the
-// tallest drawing (76) with its words over it.
-const CRAB_HEIGHT = 90
-const WORDS_ROOM = 16
+// One height for every crab and scene, so the band stays small and does not
+// jump as the crab changes. Drawings taller than FIT are drawn a little smaller.
+const CRAB_HEIGHT = 62
+const FIT = 60
+const WORDS_ROOM = 12
 
 function esc(text: string): string {
   return text
@@ -120,25 +121,24 @@ function stage(s: Sprite, status: string): string {
   const words = esc(status)
 
   if (s.scene) {
-    const sceneHeight = Math.round(WIDTH / 6)
-    const height = sceneHeight + WORDS_ROOM
+    const sceneHeight = CRAB_HEIGHT - WORDS_ROOM
+    const sceneWidth = sceneHeight * 6
     return (
-      `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${height}" viewBox="0 0 ${WIDTH} ${height}">` +
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${sceneWidth}" height="${CRAB_HEIGHT}" viewBox="0 0 ${sceneWidth} ${CRAB_HEIGHT}">` +
       `<style>${BASE_STYLE}</style>` +
-      (words ? `<text class="crw-t" x="${WIDTH / 2}" y="12" text-anchor="middle">${words}</text>` : '') +
-      drawing(s, 0, WORDS_ROOM, WIDTH, sceneHeight) +
+      (words ? `<text class="crw-t" x="${sceneWidth / 2}" y="10" text-anchor="middle">${words}</text>` : '') +
+      drawing(s, 0, WORDS_ROOM, sceneWidth, sceneHeight) +
       '</svg>'
     )
   }
 
+  const scale = s.h > FIT ? FIT / s.h : 1
+  const w = Math.round(s.w * scale)
+  const h = Math.round(s.h * scale)
+  const bottom = CRAB_HEIGHT - 1
+  const gap = 4
   const label = words ? wordsWidth(status) : 0
-  const groupWidth = Math.max(s.w, label)
-  const spriteX = Math.round((groupWidth - s.w) / 2)
-  const bottom = CRAB_HEIGHT - 2
-  const top = bottom - s.h
-  // Where the original package puts the words: just over the head, or over
-  // what is drawn above the head.
-  const wordsY = bottom - (s.tall ? s.h + 2 : 45)
+  const groupWidth = w + (label ? gap + label : 0)
   const margin = 6
   const travel = WIDTH - groupWidth - margin * 2
 
@@ -154,14 +154,13 @@ function stage(s: Sprite, status: string): string {
       `@keyframes crw-lap{0%{transform:translateX(0)}${stop}%{transform:translateX(${travel}px)}100%{transform:translateX(${travel}px)}}`
   }
 
+  // The words go beside the crab, level with its body, and walk with it.
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${CRAB_HEIGHT}" viewBox="0 0 ${WIDTH} ${CRAB_HEIGHT}">` +
     `<style>${BASE_STYLE}${motion}</style>` +
     `<g transform="translate(${margin} 0)"><g class="crw-lap">` +
-    (words
-      ? `<text class="crw-t" x="${spriteX + s.w / 2}" y="${wordsY}" text-anchor="middle">${words}</text>`
-      : '') +
-    drawing(s, spriteX, top, s.w, s.h) +
+    drawing(s, 0, bottom - h, w, h) +
+    (words ? `<text class="crw-t" x="${w + gap}" y="${bottom - 18}">${words}</text>` : '') +
     '</g></g></svg>'
   )
 }
