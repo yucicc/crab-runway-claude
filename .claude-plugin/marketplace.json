@@ -1,0 +1,5 @@
+{
+  "name": "clawd-crab",
+  "owner": { "name": "Crab Runway fans" },
+  "plugins": [{ "name": "crab-runway", "source": "./" }]
+}

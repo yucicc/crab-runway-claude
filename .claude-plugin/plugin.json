@@ -1,0 +1,6 @@
+{
+  "name": "crab-runway",
+  "version": "0.1.0",
+  "description": "A little Clawd crab above the prompt that changes what it does as Claude works (drawings from crab-runway, MIT)",
+  "types": "./types/index.d.ts"
+}
